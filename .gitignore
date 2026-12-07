@@ -1,0 +1,50 @@
+# ===== Data & Model Artifacts =====
+data/raw/
+INCLUDE_50/
+data/processed/**/*.npy
+data_collection/data/
+models/*.pt
+web_app/uploads/*
+!web_app/uploads/.gitkeep
+*.MOV
+*.mov
+*.mp4
+*.avi
+*.mkv
+*.csv.bak
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===== Virtual Environments =====
+.venv/
+venv/
+env/
+
+# ===== Environment & Secrets =====
+.env
+.env.*
+
+# ===== Experiment Tracking =====
+wandb/
+
+# ===== IDE & OS =====
+.claude/
+.vscode/
+.idea/
+~$*
+*.swp
+*.swo
+*~
+Thumbs.db
+.DS_Store
+
+# ===== Jupyter =====
+.ipynb_checkpoints/

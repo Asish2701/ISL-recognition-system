@@ -1,0 +1,9 @@
+opencv-python
+mediapipe
+torch
+torchvision
+numpy
+pandas
+scikit-learn
+tqdm
+Flask>=3.0

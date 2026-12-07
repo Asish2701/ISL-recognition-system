@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISL Caption Studio</title>
+  <style>
+    :root { --navy:#17233c; --ink:#1e293b; --green:#13a779; --cream:#f5f7fb; --line:#dde4ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--ink); background:var(--cream); }
+    .shell { min-height:100vh; display:grid; grid-template-columns:220px 1fr; }
+    aside { background:var(--navy); color:white; padding:28px 20px; }
+    .brand { display:flex; gap:11px; align-items:center; font-size:19px; font-weight:750; }
+    .brand-mark { width:40px; height:40px; border-radius:12px; background:#20c997; display:grid; place-items:center; }
+    nav { margin-top:38px; display:grid; gap:8px; }
+    .nav-item { padding:12px 14px; border-radius:10px; color:#bac6da; text-decoration:none; }
+    .nav-item.active { background:#263652; color:white; }
+    main { padding:28px 38px 44px; }000000
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    h1 { margin:0; font-size:28px; }
+    .status { display:flex; align-items:center; gap:8px; color:#64748b; font-size:13px; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#94a3b8; }
+    .dot.live { background:#20c997; box-shadow:0 0 0 5px #d7f5eb; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; }
+    .tab { border:1px solid var(--line); background:white; border-radius:9px; padding:10px 16px; cursor:pointer; font-weight:650; }
+    .tab.active { background:var(--navy); color:white; border-color:var(--navy); }
+    .grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr); gap:20px; }
+    .card { background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 30px rgba(31,45,74,.05); }
+    .media { min-height:430px; position:relative; overflow:hidden; background:#dfe5ef; }
+    video, #feed { width:100%; height:430px; object-fit:contain; background:#111827; display:block; }
+    #feed { display:none; }
+    .empty { height:430px; display:grid; place-items:center; text-align:center; color:#7b8799; }
+    .controls { display:flex; gap:10px; padding:14px; border-top:1px solid var(--line); }
+    button { border:0; border-radius:9px; padding:11px 15px; cursor:pointer; font-weight:700; }
+    .primary { background:var(--green); color:white; }
+    .secondary { background:#edf1f7; color:var(--ink); }
+    .danger { background:#fff0f0; color:#b42318; }
+    .panel { padding:22px; }
+    .panel h2 { margin:0 0 16px; font-size:17px; }
+    .prediction { border-radius:14px; background:linear-gradient(135deg,#eefbf7,#f7fbff); border:1px solid #d8eee7; padding:20px; }
+    .prediction-label { font-size:13px; color:#667085; margin-bottom:7px; }
+    .prediction-word { font-size:30px; font-weight:800; min-height:36px; }
+    .confidence { margin-top:14px; }
+    .bar { height:8px; background:#dfe7e4; border-radius:20px; overflow:hidden; margin-top:7px; }
+    .bar span { display:block; height:100%; width:0; background:var(--green); transition:.25s; }
+    .caption { margin-top:16px; background:#fff; border:1px solid var(--line); border-radius:12px; min-height:112px; padding:16px; line-height:1.55; }
+    .caption-empty { color:#98a2b3; }
+    .upload-zone { border:2px dashed #cbd5e1; border-radius:13px; padding:28px 18px; text-align:center; background:#fafbfe; }
+    .upload-zone.drag { background:#effaf6; border-color:var(--green); }
+    .timeline { max-height:185px; overflow:auto; margin-top:14px; }
+    .timeline-row { display:flex; justify-content:space-between; border-bottom:1px solid #eef1f5; padding:9px 2px; }
+    .hidden { display:none !important; }
+    .spinner { width:18px; height:18px; border:2px solid #dfe5ef; border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; display:inline-block; vertical-align:middle; margin-right:8px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media(max-width:900px) { .shell{grid-template-columns:1fr} aside{display:none} main{padding:20px} .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="brand-mark">ISL</div><span>Caption Studio</span></div>
+    <nav><a class="nav-item active">Recognition</a><a class="nav-item">Model: INCLUDE-50</a></nav>
+  </aside>
+  <main>
+    <div class="topbar">
+      <h1>Sign Language Recognition</h1>
+      <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Camera offline</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="live">Live Camera</button>
+      <button class="tab" data-mode="upload">Upload Video</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div id="liveView">
+          <div class="media"><img id="feed" alt="Live webcam feed"></div>
+          <div class="controls">
+            <button id="startCamera" class="primary">Start Camera</button>
+            <button id="stopCamera" class="danger hidden">Stop</button>
+            <button id="clearLive" class="secondary">Clear Caption</button>
+          </div>
+        </div>
+
+        <div id="uploadView" class="hidden">
+          <div class="media">
+            <div id="uploadEmpty" class="empty"><div><strong>Upload an ISL video</strong><br><span style="font-size:13px">MP4, AVI, MOV, MKV or WebM</span></div></div>
+            <video id="preview" controls class="hidden"></video>
+          </div>
+          <div class="controls">
+            <input id="fileInput" type="file" accept="video/*" class="hidden">
+            <button id="chooseFile" class="primary">Choose Video</button>
+            <button id="analyzeFile" class="secondary hidden">Analyze Video</button>
+          </div>
+        </div>
+      </section>
+
+      <aside style="display:block;background:white;color:var(--ink);padding:0;border:0">
+        <section class="card panel">
+          <h2>Prediction</h2>
+          <div class="prediction">
+            <div class="prediction-label">Detected sign</div>
+            <div id="word" class="prediction-word">—</div>
+            <div class="confidence"><div id="confidenceText">Confidence: 0%</div><div class="bar"><span id="confidenceBar"></span></div></div>
+          </div>
+          <h2 style="margin-top:18px">Caption</h2>
+          <div id="caption" class="caption caption-empty">No caption yet</div>
+          <div id="reinforceBox" class="hidden" style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--navy)">Reinforce / Correct Model</div>
+            <select id="correctClass" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;font-size:13px;background:white"></select>
+            <button id="reinforceBtn" class="primary" style="width:100%">Correct &amp; Reinforce Model</button>
+            <div id="reinforceStatus" style="margin-top:8px;font-size:12px;color:#475569"></div>
+          </div>
+          <div id="timelineWrap" class="hidden"><h2>Video timeline</h2><div id="timeline" class="timeline"></div></div>
+        </section>
+      </aside>
+    </div>
+
+    <div id="uploadZone" class="upload-zone hidden" style="margin-top:16px">Drop a video here or click Choose Video</div>
+  </main>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const liveView=document.querySelector('#liveView'), uploadView=document.querySelector('#uploadView');
+let currentFile=null, lastUploadedFilename=null;
+const reinforceBox=document.querySelector('#reinforceBox'), correctClass=document.querySelector('#correctClass'), reinforceBtn=document.querySelector('#reinforceBtn'), reinforceStatus=document.querySelector('#reinforceStatus');
+
+(async function loadClasses(){
+  try{
+    const d=await (await fetch('/api/classes')).json();
+    if(d.ok){
+      correctClass.innerHTML=d.classes.map(c=>`<option value="${c.idx}" data-label="${c.label}">${c.display}</option>`).join('');
+    }
+  }catch(e){}
+})();
+
+tabs.forEach(tab=>tab.onclick=()=>{
+  tabs.forEach(t=>t.classList.remove('active')); tab.classList.add('active');
+  const upload=tab.dataset.mode==='upload';
+  liveView.classList.toggle('hidden',upload); uploadView.classList.toggle('hidden',!upload);
+  document.querySelector('#uploadZone').classList.toggle('hidden',!upload);
+  if(!upload){ resetPrediction(); reinforceBox.classList.add('hidden'); }
+});
+
+function resetPrediction(){ document.querySelector('#word').textContent='—'; document.querySelector('#confidenceText').textContent='Confidence: 0%'; document.querySelector('#confidenceBar').style.width='0%'; }
+
+const statusDot=document.querySelector('#statusDot'), statusText=document.querySelector('#statusText'), feed=document.querySelector('#feed');
+document.querySelector('#startCamera').onclick=async()=>{
+  const r=await fetch('/api/camera/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); const d=await r.json();
+  if(d.ok){ feed.src='/video_feed?'+Date.now(); feed.style.display='block'; document.querySelector('#startCamera').classList.add('hidden'); document.querySelector('#stopCamera').classList.remove('hidden'); }
+};
+document.querySelector('#stopCamera').onclick=async()=>{
+  await fetch('/api/camera/stop',{method:'POST'}); feed.removeAttribute('src'); feed.style.display='none'; document.querySelector('#stopCamera').classList.add('hidden'); document.querySelector('#startCamera').classList.remove('hidden');
+};
+document.querySelector('#clearLive').onclick=()=>fetch('/api/camera/clear',{method:'POST'});
+
+setInterval(async()=>{
+  if(document.querySelector('[data-mode="live"]').classList.contains('active')){
+    try{ const d=await (await fetch('/api/camera/status')).json();
+      statusDot.className='dot'+(d.running?' live':''); statusText.textContent=d.running?'Camera live · '+d.fps.toFixed(0)+' FPS':'Camera offline';
+      if(d.label){ document.querySelector('#word').textContent=d.label; document.querySelector('#confidenceText').textContent='Confidence: '+(d.confidence*100).toFixed(1)+'%'; document.querySelector('#confidenceBar').style.width=(d.confidence*100)+'%'; }
+      const caption=document.querySelector('#caption'); if(d.sentence.length){ caption.classList.remove('caption-empty'); caption.textContent=d.sentence.join(' '); } else { caption.classList.add('caption-empty'); caption.textContent='No caption yet'; }
+    }catch(e){}
+  }
+},500);
+
+const fileInput=document.querySelector('#fileInput'), preview=document.querySelector('#preview'), uploadEmpty=document.querySelector('#uploadEmpty');
+document.querySelector('#chooseFile').onclick=()=>fileInput.click();
+fileInput.onchange=()=>selectFile(fileInput.files[0]);
+function selectFile(file){ if(!file)return; currentFile=file; const url=URL.createObjectURL(file); preview.src=url; preview.classList.remove('hidden'); uploadEmpty.classList.add('hidden'); document.querySelector('#analyzeFile').classList.remove('hidden'); }
+
+async function analyze(){
+  if(!currentFile)return;
+  const fd=new FormData(); fd.append('video',currentFile);
+  document.querySelector('#word').innerHTML='<span class="spinner"></span>Analyzing'; document.querySelector('#timelineWrap').classList.add('hidden'); reinforceBox.classList.add('hidden'); reinforceStatus.textContent='';
+  try{
+    const d=await (await fetch('/api/upload',{method:'POST',body:fd})).json();
+    if(!d.ok) throw new Error(d.error);
+    lastUploadedFilename=d.filename;
+    preview.src='/uploads/'+encodeURIComponent(d.filename);
+    preview.load();
+    document.querySelector('#word').textContent=d.label||'Unknown / low confidence';
+    document.querySelector('#confidenceText').textContent='Confidence: '+(d.confidence*100).toFixed(1)+'%'; document.querySelector('#confidenceBar').style.width=(d.confidence*100)+'%';
+    const caption=document.querySelector('#caption'); caption.classList.remove('caption-empty'); caption.textContent=d.label||'Unknown or sign outside the 50 trained classes';
+    if(d.label){ const opt=[...correctClass.options].find(o=>o.dataset.label===d.label||o.text===d.label); if(opt) correctClass.value=opt.value; }
+    reinforceBox.classList.remove('hidden');
+    if(d.timeline.length){ document.querySelector('#timelineWrap').classList.remove('hidden'); document.querySelector('#timeline').innerHTML=d.timeline.map(r=>'<div class="timeline-row"><strong>'+r.label+'</strong><span>'+ (r.confidence*100).toFixed(1)+'%</span></div>').join(''); }
+  }catch(e){ document.querySelector('#word').textContent='Upload failed'; document.querySelector('#caption').textContent=e.message; }
+}
+
+reinforceBtn.onclick=async()=>{
+  if(!lastUploadedFilename)return;
+  reinforceBtn.disabled=true;
+  reinforceStatus.textContent='Fine-tuning model with your correction...';
+  try{
+    const r=await fetch('/api/reinforce',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({filename:lastUploadedFilename,class_idx:Number(correctClass.value)})
+    });
+    const d=await r.json();
+    if(!d.ok) throw new Error(d.error);
+    document.querySelector('#word').textContent=d.new_prediction;
+    document.querySelector('#confidenceText').textContent='Confidence: '+(d.new_confidence*100).toFixed(1)+'%';
+    document.querySelector('#confidenceBar').style.width=(d.new_confidence*100)+'%';
+    document.querySelector('#caption').textContent=d.new_prediction;
+    reinforceStatus.style.color='#0f766e';
+    reinforceStatus.textContent=`Reinforced as "${d.corrected_label}". Updated prediction: ${d.new_prediction} (${(d.new_confidence*100).toFixed(1)}%)`;
+  }catch(e){
+    reinforceStatus.style.color='#b42318';
+    reinforceStatus.textContent='Reinforcement failed: '+e.message;
+  }finally{
+    reinforceBtn.disabled=false;
+  }
+};
+document.querySelector('#analyzeFile').onclick=analyze;
+const zone=document.querySelector('#uploadZone'); ['dragenter','dragover'].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();zone.classList.add('drag')}));
+['dragleave','drop'].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();zone.classList.remove('drag')}));
+zone.onclick=()=>fileInput.click(); zone.ondrop=e=>selectFile(e.dataTransfer.files[0]);
+</script>
+</body>
+</html>
