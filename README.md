@@ -37,7 +37,6 @@ Trained on all **262 ISL word classes** from the AI4Bharat **INCLUDE** dataset (
 ├── web_app/
 │   ├── app.py                             # Flask server (live camera, upload, /api/reinforce)
 │   └── templates/index.html               # Web UI
-├── PROJECT_REPORT.md / PROJECT_REPORT.pdf # Technical report & references
 └── requirements.txt
 ```
 
