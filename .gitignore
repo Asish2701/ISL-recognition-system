@@ -4,6 +4,7 @@ INCLUDE_50/
 data/processed/**/*.npy
 data_collection/data/
 models/*.pt
+!models/best_isl_include50.pt
 web_app/uploads/*
 !web_app/uploads/.gitkeep
 *.MOV
